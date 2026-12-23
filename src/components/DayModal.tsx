@@ -41,8 +41,6 @@ export function DayModal({
   const revenue = status === 'work' ? Math.max(0, entry?.revenue || 0) : 0;
   const breakdown = calcDayBreakdown(entry);
 
-  /* Сбрасываем анимацию закрытия и отменяем таймер при смене даты,
-     чтобы модалку можно было открыть снова (в том числе ту же дату). */
   useEffect(() => {
     setClosing(false);
     window.clearTimeout(closeTimer.current);
@@ -75,7 +73,6 @@ export function DayModal({
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
   }, [closing, onClose]);
-
   const toggleStatus = (next: DayStatus) => {
     haptic(10);
     if (status === next) {
@@ -123,16 +120,16 @@ export function DayModal({
 
         <div className="daymodal__head">
           <div>
-            <div className="daymodal__eyebrow">{isToday ? 'Сегодня' : 'День смены'}</div>
-            <h2 id="daymodal-title" className="daymodal__title">
-              {capitalize(formatDayTitle(dateKey))}
+            <div className="daymodal__eyebrow">Смена {dateKey}</div>
+            <h2 className="daymodal__title" id="daymodal-title">
+              {formatDayTitle(dateKey)}
             </h2>
           </div>
           <button
-            ref={closeBtnRef}
             type="button"
             className="icon-btn"
             onClick={requestClose}
+            ref={closeBtnRef}
             aria-label="Закрыть"
           >
             <X size={18} />
@@ -145,10 +142,12 @@ export function DayModal({
             className={`mode-card mode-card--work${status === 'work' ? ' is-active' : ''}`}
             onClick={() => toggleStatus('work')}
           >
-            <BriefcaseBusiness size={20} />
+            <span className="mode-card__icon" aria-hidden="true">
+              <BriefcaseBusiness size={20} />
+            </span>
             <span className="mode-card__text">
-              <span className="mode-card__title">Рабочий</span>
-              <span className="mode-card__sub">700 ₽ + 5% с выручки</span>
+              <span className="mode-card__title">Рабочий день</span>
+              <span className="mode-card__sub">Фикс + процент с выручки</span>
             </span>
             <span className="toggle" aria-hidden="true">
               <span className="toggle__thumb" />
@@ -160,7 +159,9 @@ export function DayModal({
             className={`mode-card mode-card--off${status === 'off' ? ' is-active' : ''}`}
             onClick={() => toggleStatus('off')}
           >
-            <Moon size={20} />
+            <span className="mode-card__icon" aria-hidden="true">
+              <Moon size={20} />
+            </span>
             <span className="mode-card__text">
               <span className="mode-card__title">Выходной</span>
               <span className="mode-card__sub">Отдых без дохода</span>
