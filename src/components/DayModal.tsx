@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BriefcaseBusiness, Coffee, Moon, Sparkles, X } from 'lucide-react';
+import { BriefcaseBusiness, Moon, Sparkles, X } from 'lucide-react';
 import type { DayEntry, DayStatus } from '../types';
 import { FIXED_PER_SHIFT, REVENUE_PERCENT, calcDayBreakdown } from '../logic/salary';
-import { capitalize, formatDayTitle, formatMoney, formatNumber } from '../logic/dates';
+import { formatDayTitle, formatMoney, formatNumber } from '../logic/dates';
 import { AnimatedNumber } from './AnimatedNumber';
 import { haptic } from '../hooks/useHaptic';
 
@@ -22,7 +22,6 @@ const CLOSE_MS = 260;
 export function DayModal({
   dateKey,
   entry,
-  isToday,
   onClose,
   onSetStatus,
   onSetRevenue,
@@ -46,6 +45,13 @@ export function DayModal({
     window.clearTimeout(closeTimer.current);
   }, [dateKey]);
 
+  const requestClose = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
+  }, [closing, onClose]);
+
   useEffect(() => {
     prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -66,13 +72,6 @@ export function DayModal({
       window.removeEventListener('keydown', onKey);
     };
   }, [requestClose]);
-
-  const requestClose = useCallback(() => {
-    if (closing) return;
-    setClosing(true);
-    window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
-  }, [closing, onClose]);
   const toggleStatus = (next: DayStatus) => {
     haptic(10);
     if (status === next) {
