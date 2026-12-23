@@ -30,29 +30,35 @@ export function DayModal({
   const [revenueText, setRevenueText] = useState(() =>
     entry?.revenue ? formatNumber(entry.revenue) : '',
   );
+  const closingRef = useRef(false);
   const closeTimer = useRef(0);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
-  const prevOverflowRef = useRef('');
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
 
   const status = entry?.status;
   const revenue = status === 'work' ? Math.max(0, entry?.revenue || 0) : 0;
   const breakdown = calcDayBreakdown(entry);
 
   useEffect(() => {
+    closingRef.current = false;
     setClosing(false);
     window.clearTimeout(closeTimer.current);
   }, [dateKey]);
 
+  // Стабильная ссылка: эффект блокировки скролла не должен перезапускаться
+  // при смене closing и отменять таймер закрытия.
   const requestClose = useCallback(() => {
-    if (closing) return;
+    if (closingRef.current) return;
+    closingRef.current = true;
     setClosing(true);
     window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
-  }, [closing, onClose]);
+    closeTimer.current = window.setTimeout(() => onCloseRef.current(), CLOSE_MS);
+  }, []);
 
   useEffect(() => {
-    prevOverflowRef.current = document.body.style.overflow;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
     const focusTimer = window.setTimeout(() => {
@@ -65,7 +71,7 @@ export function DayModal({
     window.addEventListener('keydown', onKey);
 
     return () => {
-      document.body.style.overflow = prevOverflowRef.current;
+      document.body.style.overflow = prevOverflow;
       window.clearTimeout(focusTimer);
       window.clearTimeout(closeTimer.current);
       window.removeEventListener('keydown', onKey);

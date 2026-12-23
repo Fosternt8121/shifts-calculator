@@ -1644,6 +1644,11 @@
   padding: 20px;
 }
 
+/* На этапе закрытия модалка уже не должна перехватывать клики и скролл */
+.modal-root.is-closing {
+  pointer-events: none;
+}
+
 .modal-backdrop {
   position: absolute;
   inset: 0;
