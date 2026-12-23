@@ -171,7 +171,6 @@ export default function App() {
           key={openDay}
           dateKey={openDay}
           entry={entry}
-          isToday={openDay === todayKey}
           onClose={() => setOpenDay(null)}
           onSetStatus={setStatus}
           onSetRevenue={setRevenue}
