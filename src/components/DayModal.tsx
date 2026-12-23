@@ -18,9 +18,18 @@ interface DayModalProps {
 
 const CLOSE_MS = 260;
 
-export function DayModal({ dateKey, entry, onClose, onSetStatus, onSetRevenue, onClear }: DayModalProps) {
+export function DayModal({
+  dateKey,
+  entry,
+  onClose,
+  onSetStatus,
+  onSetRevenue,
+  onClear,
+}: DayModalProps) {
   const [closing, setClosing] = useState(false);
-  const [revenueText, setRevenueText] = useState(() => entry?.revenue ? formatNumber(entry.revenue) : '');
+  const [revenueText, setRevenueText] = useState(() =>
+    entry?.revenue ? formatNumber(entry.revenue) : '',
+  );
   const closeTimer = useRef(0);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
@@ -62,7 +71,6 @@ export function DayModal({ dateKey, entry, onClose, onSetStatus, onSetRevenue, o
       window.removeEventListener('keydown', onKey);
     };
   }, [requestClose]);
-
   const toggleStatus = (next: DayStatus) => {
     haptic(10);
     if (status === next) {
@@ -96,75 +104,168 @@ export function DayModal({ dateKey, entry, onClose, onSetStatus, onSetRevenue, o
 
   return createPortal(
     <div className={`modal-root${closing ? ' is-closing' : ''}`}>
-      {/* backdrop убирается сразу при начале закрытия — клики проходят сквозь */}
-      {!closing && <div className="modal-backdrop" onClick={requestClose} aria-hidden="true" />}
+      <div className="modal-backdrop" onClick={requestClose} aria-hidden="true" />
 
-      <div ref={sheetRef} className="daymodal" role="dialog" aria-modal="true" aria-labelledby="daymodal-title" data-snow-collider>
+      <div
+        ref={sheetRef}
+        className="daymodal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="daymodal-title"
+        data-snow-collider
+      >
         <div className="daymodal__handle" aria-hidden="true" />
 
         <div className="daymodal__head">
           <div>
             <div className="daymodal__eyebrow">Смена {dateKey}</div>
-            <h2 className="daymodal__title" id="daymodal-title">{formatDayTitle(dateKey)}</h2>
+            <h2 className="daymodal__title" id="daymodal-title">
+              {formatDayTitle(dateKey)}
+            </h2>
           </div>
-          <button type="button" className="icon-btn" onClick={requestClose} ref={closeBtnRef} aria-label="Закрыть">
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={requestClose}
+            ref={closeBtnRef}
+            aria-label="Закрыть"
+          >
             <X size={18} />
           </button>
         </div>
 
         <div className="daymodal__modes">
-          <button type="button" className={`mode-card mode-card--work${status === 'work' ? ' is-active' : ''}`} onClick={() => toggleStatus('work')}>
-            <span className="mode-card__icon" aria-hidden="true"><BriefcaseBusiness size={20} /></span>
+          <button
+            type="button"
+            className={`mode-card mode-card--work${status === 'work' ? ' is-active' : ''}`}
+            onClick={() => toggleStatus('work')}
+          >
+            <span className="mode-card__icon" aria-hidden="true">
+              <BriefcaseBusiness size={20} />
+            </span>
             <span className="mode-card__text">
               <span className="mode-card__title">Рабочий день</span>
               <span className="mode-card__sub">Фикс + процент с выручки</span>
             </span>
-            <span className="toggle" aria-hidden="true"><span className="toggle__thumb" /></span>
+            <span className="toggle" aria-hidden="true">
+              <span className="toggle__thumb" />
+            </span>
           </button>
 
-          <button type="button" className={`mode-card mode-card--off${status === 'off' ? ' is-active' : ''}`} onClick={() => toggleStatus('off')}>
-            <span className="mode-card__icon" aria-hidden="true"><Moon size={20} /></span>
+          <button
+            type="button"
+            className={`mode-card mode-card--off${status === 'off' ? ' is-active' : ''}`}
+            onClick={() => toggleStatus('off')}
+          >
+            <span className="mode-card__icon" aria-hidden="true">
+              <Moon size={20} />
+            </span>
             <span className="mode-card__text">
               <span className="mode-card__title">Выходной</span>
               <span className="mode-card__sub">Отдых без дохода</span>
             </span>
-            <span className="toggle" aria-hidden="true"><span className="toggle__thumb" /></span>
+            <span className="toggle" aria-hidden="true">
+              <span className="toggle__thumb" />
+            </span>
           </button>
         </div>
 
-        <div className={`revenue-box${status === 'work' ? ' is-open' : ''}`} aria-hidden={status !== 'work'}>
+        <div
+          className={`revenue-box${status === 'work' ? ' is-open' : ''}`}
+          aria-hidden={status !== 'work'}
+        >
           <div className="revenue-box__inner">
-            <label className="revenue-box__label" htmlFor="revenue-input">Выручка за день</label>
+            <label className="revenue-box__label" htmlFor="revenue-input">
+              Выручка за день
+            </label>
             <div className={`revenue-input${revenue > 0 ? ' has-clear' : ''}`}>
-              <input id="revenue-input" className="revenue-input__field" type="text" inputMode="numeric" autoComplete="off" placeholder="0" value={revenueText} disabled={status !== 'work'} onChange={(e) => handleRevenueInput(e.target.value)} />
-              <span className="revenue-input__rub" aria-hidden="true">₽</span>
+              <input
+                id="revenue-input"
+                className="revenue-input__field"
+                type="text"
+                inputMode="numeric"
+                autoComplete="off"
+                placeholder="0"
+                value={revenueText}
+                disabled={status !== 'work'}
+                onChange={(e) => handleRevenueInput(e.target.value)}
+              />
+              <span className="revenue-input__rub" aria-hidden="true">
+                ₽
+              </span>
               {revenue > 0 && (
-                <button type="button" className="revenue-input__clear" onClick={clearRevenue} aria-label="Очистить выручку"><X size={14} /></button>
+                <button
+                  type="button"
+                  className="revenue-input__clear"
+                  onClick={clearRevenue}
+                  aria-label="Очистить выручку"
+                >
+                  <X size={14} />
+                </button>
               )}
             </div>
             <div className="revenue-chips">
               {[500, 1000, 2000].map((v) => (
-                <button key={v} type="button" className="chip-btn" disabled={status !== 'work'} onClick={() => addRevenue(v)}>+{formatNumber(v)} ₽</button>
+                <button
+                  key={v}
+                  type="button"
+                  className="chip-btn"
+                  disabled={status !== 'work'}
+                  onClick={() => addRevenue(v)}
+                >
+                  +{formatNumber(v)} ₽
+                </button>
               ))}
             </div>
           </div>
         </div>
 
-        <div className={`day-total${status === 'work' ? ' is-work' : status === 'off' ? ' is-off' : ''}`}>
+        <div
+          className={`day-total${status === 'work' ? ' is-work' : status === 'off' ? ' is-off' : ''}`}
+        >
           {status === 'work' ? (
             <>
-              <div className="day-total__row"><span>Фикс за смену</span><b>{formatMoney(FIXED_PER_SHIFT)}</b></div>
-              <div className="day-total__row"><span>{REVENUE_PERCENT}% с выручки {revenue > 0 ? `(${formatMoney(revenue)})` : ''}</span><b>+ <AnimatedNumber value={breakdown.percent} duration={420} /> ₽</b></div>
-              <div className="day-total__row day-total__row--total"><span>Итого за день</span><b><AnimatedNumber value={breakdown.total} duration={480} /> ₽</b></div>
+              <div className="day-total__row">
+                <span>Фикс за смену</span>
+                <b>{formatMoney(FIXED_PER_SHIFT)}</b>
+              </div>
+              <div className="day-total__row">
+                <span>
+                  {REVENUE_PERCENT}% с выручки
+                  {revenue > 0 ? ` (${formatMoney(revenue)})` : ''}
+                </span>
+                <b>
+                  + <AnimatedNumber value={breakdown.percent} duration={420} /> ₽
+                </b>
+              </div>
+              <div className="day-total__row day-total__row--total">
+                <span>Итого за день</span>
+                <b>
+                  <AnimatedNumber value={breakdown.total} duration={480} /> ₽
+                </b>
+              </div>
             </>
           ) : status === 'off' ? (
-            <div className="day-total__rest"><span className="day-total__rest-icon" aria-hidden="true"><Moon size={18} /></span><div><b>Выходной</b><small>Сегодня отдыхаем — дохода за день нет</small></div></div>
+            <div className="day-total__rest">
+              <span className="day-total__rest-icon" aria-hidden="true">
+                <Moon size={18} />
+              </span>
+              <div>
+                <b>Выходной</b>
+                <small>Сегодня отдыхаем — дохода за день нет</small>
+              </div>
+            </div>
           ) : (
-            <div className="day-total__empty"><Sparkles size={18} /><span>Выбери тип дня, чтобы посчитать доход</span></div>
+            <div className="day-total__empty">
+              <Sparkles size={18} />
+              <span>Выбери тип дня, чтобы посчитать доход</span>
+            </div>
           )}
         </div>
 
-        <button type="button" className="primary-btn" onClick={requestClose}>Готово</button>
+        <button type="button" className="primary-btn" onClick={requestClose}>
+          Готово
+        </button>
       </div>
     </div>,
     document.body,
