@@ -1644,10 +1644,6 @@
   padding: 20px;
 }
 
-.modal-root.is-closing {
-  pointer-events: none;
-}
-
 .modal-backdrop {
   position: absolute;
   inset: 0;
