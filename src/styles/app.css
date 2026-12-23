@@ -1644,6 +1644,11 @@
   padding: 20px;
 }
 
+/* Во время анимации закрытия модалка перестаёт ловить клики */
+.modal-root.is-closing {
+  pointer-events: none;
+}
+
 .modal-backdrop {
   position: absolute;
   inset: 0;
@@ -1698,6 +1703,7 @@
 
 .modal-root.is-closing .modal-backdrop {
   animation: backdropOut 0.26s ease both;
+  pointer-events: none;
 }
 
 @keyframes modalOut {
@@ -2180,6 +2186,7 @@
 .primary-btn:active {
   transform: scale(0.975);
 }
+
 
 /* ------------------------------------------------------------
    11. Подвал и нижняя навигация
