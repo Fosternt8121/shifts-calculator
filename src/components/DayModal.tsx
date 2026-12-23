@@ -96,7 +96,8 @@ export function DayModal({ dateKey, entry, onClose, onSetStatus, onSetRevenue, o
 
   return createPortal(
     <div className={`modal-root${closing ? ' is-closing' : ''}`}>
-      <div className="modal-backdrop" onClick={requestClose} aria-hidden="true" />
+      {/* backdrop убирается сразу при начале закрытия — клики проходят сквозь */}
+      {!closing && <div className="modal-backdrop" onClick={requestClose} aria-hidden="true" />}
 
       <div ref={sheetRef} className="daymodal" role="dialog" aria-modal="true" aria-labelledby="daymodal-title" data-snow-collider>
         <div className="daymodal__handle" aria-hidden="true" />
