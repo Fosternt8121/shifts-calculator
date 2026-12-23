@@ -5,6 +5,7 @@ import {
   capitalize,
   formatDecimal,
   formatMoney,
+  plural,
 } from '../logic/dates';
 
 interface StatsGridProps {
@@ -44,9 +45,20 @@ export function StatsGrid({ forecast }: StatsGridProps) {
         </span>
         <span className="stat-card__label">Смен в неделю</span>
         <b className="stat-card__value">
-          {hasShifts ? formatDecimal(forecast.shiftsPerWeek, 1) : '—'}
+          {forecast.shiftsPerWeek > 0 ? formatDecimal(forecast.shiftsPerWeek, 1) : '—'}
         </b>
-        <small>{hasShifts ? 'по твоему графику' : 'появится после смен'}</small>
+        <small>
+          {forecast.shiftsPerWeekSource === 'manual'
+            ? `по графику · ${forecast.workdays.map((w) => WEEKDAYS_SHORT[w]).join(', ')}`
+            : forecast.shiftsPerWeekSource === 'history'
+              ? forecast.shiftsPerWeekMin < forecast.shiftsPerWeekMax
+                ? `по истории · ${forecast.shiftsPerWeekMin}–${forecast.shiftsPerWeekMax} ${plural(
+                    forecast.shiftsPerWeekMax,
+                    ['смена', 'смены', 'смен'],
+                  )}`
+                : 'в среднем за неделю'
+              : 'появится после смен'}
+        </small>
       </div>
 
       <div className="stat-card" data-snow-collider>

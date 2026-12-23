@@ -1,15 +1,19 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { DaysMap, DayStatus, Theme } from '../types';
+import { DEFAULT_SCHEDULE, type DaysMap, type DayStatus, type ScheduleSettings, type Theme } from '../types';
 
 interface ShiftsState {
   days: DaysMap;
   theme: Theme;
+  schedule: ScheduleSettings;
   setStatus: (dateKey: string, status: DayStatus) => void;
   setRevenue: (dateKey: string, revenue: number) => void;
   clearDay: (dateKey: string) => void;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
+  setSchedule: (
+    patch: Partial<ScheduleSettings> | ((prev: ScheduleSettings) => Partial<ScheduleSettings>),
+  ) => void;
 }
 
 function getInitialTheme(): Theme {
@@ -24,6 +28,7 @@ export const useShiftsStore = create<ShiftsState>()(
     (set) => ({
       days: {},
       theme: getInitialTheme(),
+      schedule: DEFAULT_SCHEDULE,
 
       setStatus: (dateKey, status) =>
         set((state) => {
@@ -68,6 +73,14 @@ export const useShiftsStore = create<ShiftsState>()(
 
       setTheme: (theme) => set({ theme }),
 
+      setSchedule: (patch) =>
+        set((state) => ({
+          schedule: {
+            ...state.schedule,
+            ...(typeof patch === 'function' ? patch(state.schedule) : patch),
+          },
+        })),
+
       toggleTheme: () =>
         set((state) => {
           const next: Theme = state.theme === 'dark' ? 'light' : 'dark';
@@ -82,7 +95,7 @@ export const useShiftsStore = create<ShiftsState>()(
     {
       name: 'shifts-calc-v1',
       version: 1,
-      partialize: (state) => ({ days: state.days, theme: state.theme }),
+      partialize: (state) => ({ days: state.days, theme: state.theme, schedule: state.schedule }),
     },
   ),
 );

@@ -1,7 +1,9 @@
-import type { DaysMap } from '../types';
+import { DEFAULT_SCHEDULE, type DaysMap, type ScheduleSettings } from '../types';
 import {
   daysInMonth,
+  getWeekdayIndex,
   getWeekdayIndexFromKey,
+  parseDateKey,
   parseMonthKey,
   plural,
   toDateKey,
@@ -97,7 +99,14 @@ export interface Forecast {
   avgPayPerShift: number;
   avgRevenuePerShift: number;
   workRate: number;
+  /** Среднее число смен за неделю (или выбранный график) */
   shiftsPerWeek: number;
+  shiftsPerWeekSource: 'manual' | 'history' | 'none';
+  /** Фактический разброс смен по неделям (например, от 2 до 4) */
+  shiftsPerWeekMin: number;
+  shiftsPerWeekMax: number;
+  /** Дни недели, в которые возможны смены по графику */
+  workdays: number[];
   historyMonths: number;
   historyShifts: number;
   totalShifts: number;
@@ -122,6 +131,68 @@ function padDay(n: number): string {
   return n < 10 ? `0${n}` : String(n);
 }
 
+/** N рабочих дней подряд перед выходными (Сб–Вс): 2 → Чт,Пт; 3 → Ср,Чт,Пт; 4 → Вт..Пт */
+export function getPresetWorkdays(count: 2 | 3 | 4): number[] {
+  return Array.from({ length: count }, (_, i) => 5 - count + i);
+}
+
+export interface WeeklyShiftStats {
+  average: number;
+  min: number;
+  max: number;
+  weeks: number;
+}
+
+/** Фактическое число смен в неделю: группируем отмеченные дни по неделям (Пн–Вс) */
+export function getWeeklyShiftStats(days: DaysMap, today: Date = new Date()): WeeklyShiftStats {
+  const todayK = toDateKey(today);
+  const weeks = new Map<string, { work: number; marked: number }>();
+
+  for (const [key, entry] of Object.entries(days)) {
+    if (!entry || key > todayK) continue;
+    const d = parseDateKey(key);
+    d.setDate(d.getDate() - getWeekdayIndex(d));
+    const weekKey = toDateKey(d);
+    const bucket = weeks.get(weekKey) ?? { work: 0, marked: 0 };
+    bucket.marked += 1;
+    if (entry.status === 'work') bucket.work += 1;
+    weeks.set(weekKey, bucket);
+  }
+
+  const counts = [...weeks.values()].map((w) => w.work);
+  if (counts.length === 0) return { average: 0, min: 0, max: 0, weeks: 0 };
+  return {
+    average: counts.reduce((a, b) => a + b, 0) / counts.length,
+    min: Math.min(...counts),
+    max: Math.max(...counts),
+    weeks: counts.length,
+  };
+}
+
+/** Масштабируем вероятности дней недели так, чтобы сумма = target, с ограничением p ≤ 1 */
+function scaleRatesToTarget(rates: number[], target: number): number[] {
+  const n = rates.length;
+  if (n === 0) return [];
+  const total = rates.reduce((a, b) => a + b, 0);
+  const p = total > 0 ? rates.map((r) => (r / total) * target) : rates.map(() => target / n);
+
+  for (let iter = 0; iter < 6; iter += 1) {
+    let excess = 0;
+    let open = 0;
+    for (let i = 0; i < n; i += 1) {
+      if (p[i] > 1) {
+        excess += p[i] - 1;
+        p[i] = 1;
+      } else open += 1;
+    }
+    if (excess <= 1e-9 || open === 0) break;
+    for (let i = 0; i < n; i += 1) {
+      if (p[i] < 1) p[i] = Math.min(1, p[i] + excess / open);
+    }
+  }
+  return p.map((x) => Math.max(0, Math.min(1, x)));
+}
+
 /**
  * Прогноз дохода за текущий месяц.
  *
@@ -133,9 +204,14 @@ function padDay(n: number): string {
  *    ожидание = вероятность смены (по дню недели) × средняя зарплата за смену.
  * 4. Прогноз = уже заработанное + ожидание по оставшимся дням.
  */
-export function computeForecast(days: DaysMap, today: Date = new Date()): Forecast {
+export function computeForecast(
+  days: DaysMap,
+  today: Date = new Date(),
+  schedule: ScheduleSettings = DEFAULT_SCHEDULE,
+): Forecast {
   const todayK = toDateKey(today);
   const currentMonthKey = toMonthKey(today);
+  const weekly = getWeeklyShiftStats(days, today);
   const { year, month } = parseMonthKey(currentMonthKey);
   const totalDays = daysInMonth(year, month);
 
@@ -242,9 +318,33 @@ export function computeForecast(days: DaysMap, today: Date = new Date()): Foreca
     }
   }
 
-  const workRateByWeekday = buckets.map((b) =>
-    b.possible > 0 ? Math.min(1, b.worked / b.possible) : overallWorkRate,
+  const manual = schedule.shiftsPerWeek !== null && schedule.workdays.length > 0;
+  const allowedWeekdays = manual
+    ? [...new Set(schedule.workdays)].filter((w) => w >= 0 && w <= 6).sort((a, b) => a - b)
+    : [0, 1, 2, 3, 4, 5, 6];
+  const hasSchedule = schedule.shiftsPerWeek !== null && allowedWeekdays.length > 0;
+  const targetPerWeek = hasSchedule ? Math.min(allowedWeekdays.length, schedule.shiftsPerWeek!) : 0;
+  const baseRate = hasSchedule ? targetPerWeek / allowedWeekdays.length : overallWorkRate;
+
+  const rawRates = buckets.map((b, w) =>
+    hasSchedule && !allowedWeekdays.includes(w)
+      ? 0
+      : b.possible > 0
+        ? Math.min(1, b.worked / b.possible)
+        : baseRate,
   );
+
+  // При ручном графике подгоняем вероятности под выбранное число смен в неделю
+  const workRateByWeekday = hasSchedule
+    ? scaleRatesToTarget(allowedWeekdays.map((w) => rawRates[w]), targetPerWeek).reduce<number[]>(
+        (acc, p, i) => {
+          acc[allowedWeekdays[i]] = p;
+          return acc;
+        },
+        Array(7).fill(0),
+      )
+    : rawRates;
+
   const avgPayByWeekday = buckets.map((b) =>
     b.worked > 0 ? b.pay / b.worked : overallAvgPay,
   );
@@ -325,6 +425,8 @@ export function computeForecast(days: DaysMap, today: Date = new Date()): Foreca
     explanation = 'Отметь первую смену в календаре — и здесь появится прогноз дохода до конца месяца.';
   }
 
+  const expectedPerWeek = workRateByWeekday.reduce((a, b) => a + b, 0);
+
   return {
     monthKey: currentMonthKey,
     earned,
@@ -334,8 +436,12 @@ export function computeForecast(days: DaysMap, today: Date = new Date()): Foreca
     expectedShiftsRemaining,
     avgPayPerShift,
     avgRevenuePerShift,
-    workRate: overallWorkRate,
-    shiftsPerWeek: overallWorkRate * 7,
+    workRate: expectedPerWeek / 7,
+    shiftsPerWeek: hasSchedule ? targetPerWeek : weekly.average,
+    shiftsPerWeekSource: hasSchedule ? 'manual' : weekly.weeks > 0 ? 'history' : 'none',
+    shiftsPerWeekMin: weekly.min,
+    shiftsPerWeekMax: weekly.max,
+    workdays: allowedWeekdays,
     historyMonths: pastMonthKeys.size,
     historyShifts,
     totalShifts,

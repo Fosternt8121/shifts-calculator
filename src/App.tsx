@@ -9,6 +9,7 @@ import { DayModal } from './components/DayModal';
 import { ForecastCard } from './components/ForecastCard';
 import { WeekdayChart } from './components/WeekdayChart';
 import { StatsGrid } from './components/StatsGrid';
+import { ScheduleCard } from './components/ScheduleCard';
 import { HistoryList } from './components/HistoryList';
 import { BottomNav } from './components/BottomNav';
 import { useShiftsStore } from './store/useShiftsStore';
@@ -22,15 +23,36 @@ import { prefersReducedMotion } from './hooks/useHaptic';
 
 type Section = 'calendar' | 'analytics';
 
+/**
+ * Заставка показывается один раз за сессию вкладки: PWA (autoUpdate) перезагружает
+ * страницу при обновлении service worker, и без этого флага приветствие проигрывается дважды.
+ * Флаг вычисляется один раз при загрузке модуля — так на него не влияет StrictMode.
+ */
+const SPLASH_SEEN_KEY = 'shifts-calc-splash-seen';
+
+function shouldShowSplashOnBoot(): boolean {
+  try {
+    if (sessionStorage.getItem(SPLASH_SEEN_KEY) === '1') return false;
+    sessionStorage.setItem(SPLASH_SEEN_KEY, '1');
+  } catch {
+    // ignore
+  }
+  return true;
+}
+
+const SHOW_SPLASH_ON_BOOT = shouldShowSplashOnBoot();
+
 export default function App() {
   const days = useShiftsStore((s) => s.days);
   const theme = useShiftsStore((s) => s.theme);
+  const schedule = useShiftsStore((s) => s.schedule);
+  const setSchedule = useShiftsStore((s) => s.setSchedule);
   const setStatus = useShiftsStore((s) => s.setStatus);
   const setRevenue = useShiftsStore((s) => s.setRevenue);
   const clearDay = useShiftsStore((s) => s.clearDay);
   const toggleTheme = useShiftsStore((s) => s.toggleTheme);
 
-  const [showSplash, setShowSplash] = useState(true);
+  const [showSplash, setShowSplash] = useState(SHOW_SPLASH_ON_BOOT);
   const [today] = useState(() => new Date());
   const currentMonth = useMemo(() => toMonthKey(today), [today]);
 
@@ -91,7 +113,7 @@ export default function App() {
   }, []);
 
   const stats = useMemo(() => getMonthStats(days, monthKey), [days, monthKey]);
-  const forecast = useMemo(() => computeForecast(days, today), [days, today]);
+  const forecast = useMemo(() => computeForecast(days, today, schedule), [days, today, schedule]);
   const summaries = useMemo(() => getMonthSummaries(days), [days]);
 
   const shiftMonth = (delta: number) => {
@@ -141,6 +163,7 @@ export default function App() {
           <div id="analytics" className="layout__side">
             <ForecastCard forecast={forecast} />
             <WeekdayChart forecast={forecast} />
+            <ScheduleCard schedule={schedule} onChange={setSchedule} />
             <StatsGrid forecast={forecast} />
             <HistoryList
               summaries={summaries}
