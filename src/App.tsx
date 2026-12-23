@@ -12,11 +12,7 @@ import { StatsGrid } from './components/StatsGrid';
 import { HistoryList } from './components/HistoryList';
 import { BottomNav } from './components/BottomNav';
 import { useShiftsStore } from './store/useShiftsStore';
-import {
-  computeForecast,
-  getMonthStats,
-  getMonthSummaries,
-} from './logic/analytics';
+import { computeForecast, getMonthStats, getMonthSummaries } from './logic/analytics';
 import { toMonthKey } from './logic/dates';
 import { prefersReducedMotion } from './hooks/useHaptic';
 
@@ -39,7 +35,6 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<Section>('calendar');
   const sectionLockUntil = useRef(0);
 
-  // Тема: синхронизируем data-theme и meta theme-color
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     const meta = document.querySelector('meta[name="theme-color"]');
@@ -48,7 +43,6 @@ export default function App() {
     }
   }, [theme]);
 
-  // Активная секция для мобильной навигации
   useEffect(() => {
     const calendarEl = document.getElementById('calendar');
     const analyticsEl = document.getElementById('analytics');
@@ -75,18 +69,13 @@ export default function App() {
     setActiveSection(section);
     sectionLockUntil.current = Date.now() + 900;
     const el = document.getElementById(section === 'calendar' ? 'calendar' : 'analytics');
-    el?.scrollIntoView({
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
-      block: 'start',
-    });
+    el?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
   }, []);
 
   const pickMonth = useCallback((mk: string) => {
     setMonthKey(mk);
     window.setTimeout(() => {
-      document
-        .getElementById('calendar')
-        ?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      document.getElementById('calendar')?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
     }, 60);
   }, []);
 
@@ -111,30 +100,13 @@ export default function App() {
       {showSplash && <WelcomeSplash onDone={() => setShowSplash(false)} />}
 
       <div className="app">
-        <Header
-          theme={theme}
-          onToggleTheme={toggleTheme}
-          onToday={() => setMonthKey(currentMonth)}
-          showToday={!isCurrentMonth}
-        />
+        <Header theme={theme} onToggleTheme={toggleTheme} onToday={() => setMonthKey(currentMonth)} showToday={!isCurrentMonth} />
 
         <main className="layout">
           <div className="layout__main">
-            <SummaryCard
-              monthKey={monthKey}
-              stats={stats}
-              isCurrentMonth={isCurrentMonth}
-              forecast={forecast}
-              onPrev={() => shiftMonth(-1)}
-              onNext={() => shiftMonth(1)}
-            />
+            <SummaryCard monthKey={monthKey} stats={stats} isCurrentMonth={isCurrentMonth} forecast={forecast} onPrev={() => shiftMonth(-1)} onNext={() => shiftMonth(1)} />
             <div id="calendar" className="layout__anchor">
-              <Calendar
-                monthKey={monthKey}
-                days={days}
-                today={today}
-                onSelect={setOpenDay}
-              />
+              <Calendar monthKey={monthKey} days={days} today={today} onSelect={setOpenDay} />
             </div>
           </div>
 
@@ -142,39 +114,20 @@ export default function App() {
             <ForecastCard forecast={forecast} />
             <WeekdayChart forecast={forecast} />
             <StatsGrid forecast={forecast} />
-            <HistoryList
-              summaries={summaries}
-              activeMonth={monthKey}
-              currentMonth={currentMonth}
-              onPick={pickMonth}
-            />
+            <HistoryList summaries={summaries} activeMonth={monthKey} currentMonth={currentMonth} onPick={pickMonth} />
           </div>
         </main>
 
         <footer className="footer">
-          <span className="footer__heart" aria-hidden="true">
-            <Heart size={13} fill="currentColor" />
-          </span>
+          <span className="footer__heart" aria-hidden="true"><Heart size={13} fill="currentColor" /></span>
           Сделано с любовью · 700 ₽ за смену + 5% с выручки
         </footer>
 
-        <BottomNav
-          active={activeSection}
-          onCalendar={() => scrollToSection('calendar')}
-          onAnalytics={() => scrollToSection('analytics')}
-        />
+        <BottomNav active={activeSection} onCalendar={() => scrollToSection('calendar')} onAnalytics={() => scrollToSection('analytics')} />
       </div>
 
       {openDay && (
-        <DayModal
-          key={openDay}
-          dateKey={openDay}
-          entry={entry}
-          onClose={() => setOpenDay(null)}
-          onSetStatus={setStatus}
-          onSetRevenue={setRevenue}
-          onClear={clearDay}
-        />
+        <DayModal key={openDay} dateKey={openDay} entry={entry} onClose={() => setOpenDay(null)} onSetStatus={setStatus} onSetRevenue={setRevenue} onClear={clearDay} />
       )}
     </>
   );
