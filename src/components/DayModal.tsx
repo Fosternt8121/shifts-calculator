@@ -10,7 +10,6 @@ import { haptic } from '../hooks/useHaptic';
 interface DayModalProps {
   dateKey: string;
   entry?: DayEntry;
-  isToday: boolean;
   onClose: () => void;
   onSetStatus: (dateKey: string, status: DayStatus) => void;
   onSetRevenue: (dateKey: string, revenue: number) => void;
