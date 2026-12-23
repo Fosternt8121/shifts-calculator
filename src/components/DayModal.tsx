@@ -35,21 +35,23 @@ export function DayModal({
   const closeTimer = useRef(0);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
+  const prevOverflowRef = useRef('');
 
   const status = entry?.status;
   const revenue = status === 'work' ? Math.max(0, entry?.revenue || 0) : 0;
   const breakdown = calcDayBreakdown(entry);
 
-  const requestClose = useCallback(() => {
-    if (closing) return;
-    setClosing(true);
+  /* Сбрасываем анимацию закрытия и отменяем таймер при смене даты,
+     чтобы модалку можно было открыть снова (в том числе ту же дату). */
+  useEffect(() => {
+    setClosing(false);
     window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
-  }, [closing, onClose]);
+  }, [dateKey]);
 
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
+    prevOverflowRef.current = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
     const focusTimer = window.setTimeout(() => {
       closeBtnRef.current?.focus({ preventScroll: true });
     }, 80);
@@ -60,12 +62,19 @@ export function DayModal({
     window.addEventListener('keydown', onKey);
 
     return () => {
-      document.body.style.overflow = prevOverflow;
+      document.body.style.overflow = prevOverflowRef.current;
       window.clearTimeout(focusTimer);
       window.clearTimeout(closeTimer.current);
       window.removeEventListener('keydown', onKey);
     };
   }, [requestClose]);
+
+  const requestClose = useCallback(() => {
+    if (closing) return;
+    setClosing(true);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
+  }, [closing, onClose]);
 
   const toggleStatus = (next: DayStatus) => {
     haptic(10);
@@ -122,27 +131,23 @@ export function DayModal({
           <button
             ref={closeBtnRef}
             type="button"
-            className="icon-btn daymodal__close"
+            className="icon-btn"
             onClick={requestClose}
             aria-label="Закрыть"
           >
-            <X size={20} />
+            <X size={18} />
           </button>
         </div>
 
         <div className="daymodal__modes">
           <button
             type="button"
-            role="switch"
-            aria-checked={status === 'work'}
             className={`mode-card mode-card--work${status === 'work' ? ' is-active' : ''}`}
             onClick={() => toggleStatus('work')}
           >
-            <span className="mode-card__icon" aria-hidden="true">
-              <BriefcaseBusiness size={20} />
-            </span>
+            <BriefcaseBusiness size={20} />
             <span className="mode-card__text">
-              <span className="mode-card__title">Рабочий день</span>
+              <span className="mode-card__title">Рабочий</span>
               <span className="mode-card__sub">700 ₽ + 5% с выручки</span>
             </span>
             <span className="toggle" aria-hidden="true">
@@ -152,14 +157,10 @@ export function DayModal({
 
           <button
             type="button"
-            role="switch"
-            aria-checked={status === 'off'}
             className={`mode-card mode-card--off${status === 'off' ? ' is-active' : ''}`}
             onClick={() => toggleStatus('off')}
           >
-            <span className="mode-card__icon" aria-hidden="true">
-              <Coffee size={20} />
-            </span>
+            <Moon size={20} />
             <span className="mode-card__text">
               <span className="mode-card__title">Выходной</span>
               <span className="mode-card__sub">Отдых без дохода</span>
@@ -170,7 +171,10 @@ export function DayModal({
           </button>
         </div>
 
-        <div className={`revenue-box${status === 'work' ? ' is-open' : ''}`} aria-hidden={status !== 'work'}>
+        <div
+          className={`revenue-box${status === 'work' ? ' is-open' : ''}`}
+          aria-hidden={status !== 'work'}
+        >
           <div className="revenue-box__inner">
             <label className="revenue-box__label" htmlFor="revenue-input">
               Выручка за день
