@@ -17,7 +17,7 @@ import {
   getMonthStats,
   getMonthSummaries,
 } from './logic/analytics';
-import { toDateKey, toMonthKey } from './logic/dates';
+import { toMonthKey } from './logic/dates';
 import { prefersReducedMotion } from './hooks/useHaptic';
 
 type Section = 'calendar' | 'analytics';
@@ -32,7 +32,6 @@ export default function App() {
 
   const [showSplash, setShowSplash] = useState(true);
   const [today] = useState(() => new Date());
-  const todayKey = useMemo(() => toDateKey(today), [today]);
   const currentMonth = useMemo(() => toMonthKey(today), [today]);
 
   const [monthKey, setMonthKey] = useState(currentMonth);
