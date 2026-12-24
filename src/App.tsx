@@ -13,6 +13,7 @@ import { ScheduleCard } from './components/ScheduleCard';
 import { HistoryList } from './components/HistoryList';
 import { BottomNav } from './components/BottomNav';
 import { PraiseToast, type PraiseMessage } from './components/PraiseToast';
+import { LoveParcelModal } from './components/LoveParcelModal';
 import { useShiftsStore } from './store/useShiftsStore';
 import {
   computeForecast,
@@ -61,6 +62,7 @@ export default function App() {
   const [monthKey, setMonthKey] = useState(currentMonth);
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [praise, setPraise] = useState<PraiseMessage | null>(null);
+  const [loveParcelOpen, setLoveParcelOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<Section>('calendar');
   const sectionLockUntil = useRef(0);
 
@@ -146,6 +148,7 @@ export default function App() {
           onToggleTheme={toggleTheme}
           onToday={() => setMonthKey(currentMonth)}
           showToday={!isCurrentMonth}
+          onOpenLoveParcel={() => setLoveParcelOpen(true)}
         />
 
         <main className="layout">
@@ -208,6 +211,8 @@ export default function App() {
           onCelebrate={showPraise}
         />
       )}
+
+      {loveParcelOpen && <LoveParcelModal onClose={() => setLoveParcelOpen(false)} />}
 
       <PraiseToast praise={praise} onDone={clearPraise} />
     </>

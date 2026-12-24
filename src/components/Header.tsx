@@ -7,16 +7,26 @@ interface HeaderProps {
   onToggleTheme: () => void;
   onToday: () => void;
   showToday: boolean;
+  onOpenLoveParcel: () => void;
 }
 
-export function Header({ theme, onToggleTheme, onToday, showToday }: HeaderProps) {
+export function Header({ theme, onToggleTheme, onToday, showToday, onOpenLoveParcel }: HeaderProps) {
   return (
     <header className="topbar" data-snow-collider>
       <div className="topbar__inner">
         <div className="brand">
-          <div className="brand__logo" aria-hidden="true">
+          <button
+            type="button"
+            className="brand__logo"
+            onClick={() => {
+              haptic(10);
+              onOpenLoveParcel();
+            }}
+            aria-label="Открыть посхалку для тебя"
+            title="Посхалка для тебя 💌"
+          >
             <Heart size={20} strokeWidth={2.2} fill="currentColor" />
-          </div>
+          </button>
           <div className="brand__text">
             <span className="brand__name">Смены</span>
             <span className="brand__tag">калькулятор дохода</span>
