@@ -127,7 +127,7 @@ export function Calendar({ monthKey, days, today, onSelect }: CalendarProps) {
 
       <p className="calendar-card__hint">
         <span className="calendar-card__hint-dot" aria-hidden="true" />
-        Рабочий день: 700 ₽ + 5% с выручки · Выходной: 0 ₽
+        Рабочий день: 700 ₽ (900 ₽ при подмене) + 5% с выручки · Выходной: 0 ₽
       </p>
     </section>
   );

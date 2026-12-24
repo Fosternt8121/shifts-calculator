@@ -20,6 +20,8 @@ export interface DayEntry {
   status: DayStatus;
   /** Выручка за день (учитывается только для рабочего дня) */
   revenue: number;
+  /** Подмена: фикс за смену увеличивается на 200 ₽ (700 → 900) */
+  isSubstitution?: boolean;
 }
 
 /** Записи по дням, ключ — YYYY-MM-DD */

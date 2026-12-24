@@ -8,6 +8,7 @@ interface ShiftsState {
   schedule: ScheduleSettings;
   setStatus: (dateKey: string, status: DayStatus) => void;
   setRevenue: (dateKey: string, revenue: number) => void;
+  setSubstitution: (dateKey: string, isSubstitution: boolean) => void;
   clearDay: (dateKey: string) => void;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
@@ -42,11 +43,24 @@ export const useShiftsStore = create<ShiftsState>()(
           }
 
           if (status === 'off') {
-            next[dateKey] = { status: 'off', revenue: prev?.revenue ?? 0 };
+            next[dateKey] = { status: 'off', revenue: prev?.revenue ?? 0, isSubstitution: false };
           } else {
-            next[dateKey] = { status: 'work', revenue: prev?.revenue ?? 0 };
+            next[dateKey] = { status: 'work', revenue: prev?.revenue ?? 0, isSubstitution: false };
           }
           return { days: next };
+        }),
+
+      setSubstitution: (dateKey, isSubstitution) =>
+        set((state) => {
+          const prev = state.days[dateKey];
+          if (!prev || prev.status !== 'work') return state;
+          if (!!prev.isSubstitution === isSubstitution) return state;
+          return {
+            days: {
+              ...state.days,
+              [dateKey]: { ...prev, isSubstitution },
+            },
+          };
         }),
 
       setRevenue: (dateKey, revenue) =>

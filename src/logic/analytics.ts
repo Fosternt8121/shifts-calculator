@@ -9,7 +9,7 @@ import {
   toDateKey,
   toMonthKey,
 } from './dates';
-import { FIXED_PER_SHIFT, calcDayPay } from './salary';
+import { FIXED_PER_SHIFT, SUBSTITUTION_EXTRA, calcDayPay } from './salary';
 
 export interface MonthStats {
   monthKey: string;
@@ -31,11 +31,13 @@ export function getMonthStats(days: DaysMap, monthKey: string): MonthStats {
   let totalRevenue = 0;
   let totalPay = 0;
   let bestDay: { key: string; pay: number } | null = null;
+  let substitutionDays = 0;
   const prefix = `${monthKey}-`;
 
   for (const [key, entry] of Object.entries(days)) {
     if (!key.startsWith(prefix) || !entry) continue;
     if (entry.status === 'work') {
+      if (entry.isSubstitution) substitutionDays += 1;
       const pay = calcDayPay(entry);
       workDays += 1;
       totalRevenue += Math.max(0, entry.revenue || 0);
@@ -46,7 +48,7 @@ export function getMonthStats(days: DaysMap, monthKey: string): MonthStats {
     }
   }
 
-  const fixedTotal = workDays * FIXED_PER_SHIFT;
+  const fixedTotal = workDays * FIXED_PER_SHIFT + substitutionDays * SUBSTITUTION_EXTRA;
   return {
     monthKey,
     workDays,

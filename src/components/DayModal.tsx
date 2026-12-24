@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { BriefcaseBusiness, Moon, Sparkles, X } from 'lucide-react';
+import { BriefcaseBusiness, Moon, Repeat, Sparkles, X } from 'lucide-react';
 import type { DayEntry, DayStatus } from '../types';
-import { FIXED_PER_SHIFT, REVENUE_PERCENT, calcDayBreakdown } from '../logic/salary';
+import { REVENUE_PERCENT, calcDayBreakdown } from '../logic/salary';
 import { PRAISE_REVENUE_THRESHOLD, PRAISE_STRONG_THRESHOLD } from '../logic/praise';
 import { formatDayTitle, formatMoney, formatNumber } from '../logic/dates';
 import { AnimatedNumber } from './AnimatedNumber';
@@ -14,6 +14,7 @@ interface DayModalProps {
   onClose: () => void;
   onSetStatus: (dateKey: string, status: DayStatus) => void;
   onSetRevenue: (dateKey: string, revenue: number) => void;
+  onSetSubstitution: (dateKey: string, isSubstitution: boolean) => void;
   onClear: (dateKey: string) => void;
   /** Вызывается при «Готово» для рабочего дня с выручкой больше порога */
   onCelebrate: (strong: boolean) => void;
@@ -27,6 +28,7 @@ export function DayModal({
   onClose,
   onSetStatus,
   onSetRevenue,
+  onSetSubstitution,
   onClear,
   onCelebrate,
 }: DayModalProps) {
@@ -188,6 +190,25 @@ export function DayModal({
               <span className="toggle__thumb" />
             </span>
           </button>
+
+          {status === 'work' && (
+            <button
+              type="button"
+              className={`mode-card mode-card--sub${entry?.isSubstitution ? ' is-active' : ''}`}
+              onClick={() => onSetSubstitution(dateKey, !entry?.isSubstitution)}
+            >
+              <span className="mode-card__icon" aria-hidden="true">
+                <Repeat size={20} />
+              </span>
+              <span className="mode-card__text">
+                <span className="mode-card__title">Подмена</span>
+                <span className="mode-card__sub">фикс +200 ₽</span>
+              </span>
+              <span className="toggle" aria-hidden="true">
+                <span className="toggle__thumb" />
+              </span>
+            </button>
+          )}
         </div>
 
         <div
@@ -247,7 +268,7 @@ export function DayModal({
             <>
               <div className="day-total__row">
                 <span>Фикс за смену</span>
-                <b>{formatMoney(FIXED_PER_SHIFT)}</b>
+                <b>{formatMoney(breakdown.fixed)}</b>
               </div>
               <div className="day-total__row">
                 <span>

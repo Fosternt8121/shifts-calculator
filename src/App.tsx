@@ -54,6 +54,7 @@ export default function App() {
   const setSchedule = useShiftsStore((s) => s.setSchedule);
   const setStatus = useShiftsStore((s) => s.setStatus);
   const setRevenue = useShiftsStore((s) => s.setRevenue);
+  const setSubstitution = useShiftsStore((s) => s.setSubstitution);
   const clearDay = useShiftsStore((s) => s.clearDay);
   const toggleTheme = useShiftsStore((s) => s.toggleTheme);
 
@@ -231,6 +232,7 @@ export default function App() {
           onClose={() => setOpenDay(null)}
           onSetStatus={setStatus}
           onSetRevenue={setRevenue}
+          onSetSubstitution={setSubstitution}
           onClear={clearDay}
           onCelebrate={showPraise}
         />

@@ -2022,6 +2022,23 @@
   background: linear-gradient(135deg, #f472b6, #fb7185);
 }
 
+.mode-card--sub.is-active {
+  border-color: rgba(139, 92, 246, 0.55);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.13), rgba(124, 58, 237, 0.1));
+  box-shadow: 0 12px 28px -16px rgba(139, 92, 246, 0.6);
+}
+
+.mode-card--sub.is-active .mode-card__icon {
+  color: #fff;
+  background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+  border-color: transparent;
+  box-shadow: 0 8px 18px -8px rgba(139, 92, 246, 0.7);
+}
+
+.mode-card--sub.is-active .toggle {
+  background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+}
+
 .revenue-box {
   display: grid;
   grid-template-rows: 0fr;
