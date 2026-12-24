@@ -2,10 +2,14 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Sparkles, X } from 'lucide-react';
 import { haptic } from '../hooks/useHaptic';
+import { PRAISE_STRONG_THRESHOLD } from '../logic/praise';
+import { formatNumber } from '../logic/dates';
 
 export interface PraiseMessage {
   id: number;
   text: string;
+  /** true — сильное поздравление (выручка больше 30000 ₽ за смену) */
+  strong?: boolean;
 }
 
 interface PraiseToastProps {
@@ -52,7 +56,11 @@ export function PraiseToast({ praise, onDone }: PraiseToastProps) {
 
         <div className="praise__body">
           <b className="praise__text">{praise.text}</b>
-          <small className="praise__sub">за такую классную смену 💗</small>
+          <small className="praise__sub">
+            {praise.strong
+              ? `выручка больше ${formatNumber(PRAISE_STRONG_THRESHOLD)} ₽ за смену — ты невероятная!`
+              : 'за такую классную смену 💗'}
+          </small>
         </div>
 
         <span className="praise__heart" aria-hidden="true">

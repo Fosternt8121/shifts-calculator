@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { BriefcaseBusiness, Moon, Sparkles, X } from 'lucide-react';
 import type { DayEntry, DayStatus } from '../types';
 import { FIXED_PER_SHIFT, REVENUE_PERCENT, calcDayBreakdown } from '../logic/salary';
-import { PRAISE_REVENUE_THRESHOLD } from '../logic/praise';
+import { PRAISE_REVENUE_THRESHOLD, PRAISE_STRONG_THRESHOLD } from '../logic/praise';
 import { formatDayTitle, formatMoney, formatNumber } from '../logic/dates';
 import { AnimatedNumber } from './AnimatedNumber';
 import { haptic } from '../hooks/useHaptic';
@@ -16,7 +16,7 @@ interface DayModalProps {
   onSetRevenue: (dateKey: string, revenue: number) => void;
   onClear: (dateKey: string) => void;
   /** Вызывается при «Готово» для рабочего дня с выручкой больше порога */
-  onCelebrate: () => void;
+  onCelebrate: (strong: boolean) => void;
 }
 
 const CLOSE_MS = 260;
@@ -55,10 +55,10 @@ export function DayModal({
 
   // Стабильная ссылка: эффект блокировки скролла не должен перезапускаться
   // при смене closing и отменять таймер закрытия.
-  const requestClose = useCallback((celebrate = false) => {
+  const requestClose = useCallback((celebrate = false, strong = false) => {
     if (closingRef.current) return;
     closingRef.current = true;
-    if (celebrate) onCelebrateRef.current();
+    if (celebrate) onCelebrateRef.current(!!strong);
     setClosing(true);
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => onCloseRef.current(), CLOSE_MS);
@@ -117,7 +117,9 @@ export function DayModal({
   };
 
   const handleDone = () => {
-    requestClose(status === 'work' && revenue > PRAISE_REVENUE_THRESHOLD);
+    const celebrate = status === 'work' && revenue > PRAISE_REVENUE_THRESHOLD;
+    const strong = celebrate && revenue > PRAISE_STRONG_THRESHOLD;
+    requestClose(celebrate, strong);
   };
 
   return createPortal(

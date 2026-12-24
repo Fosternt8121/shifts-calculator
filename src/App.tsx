@@ -14,15 +14,17 @@ import { HistoryList } from './components/HistoryList';
 import { BottomNav } from './components/BottomNav';
 import { PraiseToast, type PraiseMessage } from './components/PraiseToast';
 import { LoveParcelModal } from './components/LoveParcelModal';
+import { BestShiftModal, type BestShiftDay } from './components/BestShiftModal';
 import { useShiftsStore } from './store/useShiftsStore';
 import {
   computeForecast,
   getMonthStats,
   getMonthSummaries,
 } from './logic/analytics';
+import { calcDayPay } from './logic/salary';
 import { toMonthKey } from './logic/dates';
 import { prefersReducedMotion } from './hooks/useHaptic';
-import { nextPraise } from './logic/praise';
+import { nextPraise, nextStrongPraise } from './logic/praise';
 
 type Section = 'calendar' | 'analytics';
 
@@ -63,11 +65,16 @@ export default function App() {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [praise, setPraise] = useState<PraiseMessage | null>(null);
   const [loveParcelOpen, setLoveParcelOpen] = useState(false);
+  const [bestShiftOpen, setBestShiftOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<Section>('calendar');
   const sectionLockUntil = useRef(0);
 
-  const showPraise = useCallback(() => {
-    setPraise({ id: Date.now() + Math.random(), text: nextPraise() });
+  const showPraise = useCallback((strong: boolean) => {
+    setPraise({
+      id: Date.now() + Math.random(),
+      text: strong ? nextStrongPraise() : nextPraise(),
+      strong,
+    });
   }, []);
   const clearPraise = useCallback(() => setPraise(null), []);
 
@@ -125,6 +132,22 @@ export default function App() {
   const stats = useMemo(() => getMonthStats(days, monthKey), [days, monthKey]);
   const forecast = useMemo(() => computeForecast(days, today, schedule), [days, today, schedule]);
   const summaries = useMemo(() => getMonthSummaries(days), [days]);
+
+  // Лучшая смена месяца: рабочий день с максимальным итогом за день
+  const bestDay = useMemo<BestShiftDay | null>(() => {
+    const prefix = monthKey + '-';
+    let best: BestShiftDay | null = null;
+    let bestTotal = -1;
+    for (const [key, entry] of Object.entries(days)) {
+      if (!key.startsWith(prefix) || entry.status !== 'work') continue;
+      const total = calcDayPay(entry);
+      if (total > bestTotal) {
+        bestTotal = total;
+        best = { dateKey: key, entry };
+      }
+    }
+    return best;
+  }, [days, monthKey]);
 
   const shiftMonth = (delta: number) => {
     const [y, m] = monthKey.split('-').map(Number);
@@ -196,6 +219,7 @@ export default function App() {
           active={activeSection}
           onCalendar={() => scrollToSection('calendar')}
           onAnalytics={() => scrollToSection('analytics')}
+          onBest={() => setBestShiftOpen(true)}
         />
       </div>
 
@@ -213,6 +237,10 @@ export default function App() {
       )}
 
       {loveParcelOpen && <LoveParcelModal onClose={() => setLoveParcelOpen(false)} />}
+
+      {bestShiftOpen && (
+        <BestShiftModal day={bestDay} onClose={() => setBestShiftOpen(false)} />
+      )}
 
       <PraiseToast praise={praise} onDone={clearPraise} />
     </>

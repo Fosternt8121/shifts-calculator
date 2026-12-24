@@ -1,6 +1,9 @@
 /** Поздравление появляется, когда выручка рабочего дня превышает эту сумму */
 export const PRAISE_REVENUE_THRESHOLD = 15000;
 
+/** Сильное поздравление — выручка больше этой суммы */
+export const PRAISE_STRONG_THRESHOLD = 30000;
+
 export const PRAISE_MESSAGES = [
   'Ты моя умничка! 💖',
   'Так держать, солнышко! ☀️',
@@ -38,6 +41,23 @@ export const PRAISE_MESSAGES = [
   'Смело, красиво, по-твоему 💃',
   'Моё самое любимое чудо 💞',
   'Пусть так и будет — ты просто классная! 🏆',
+  'Ты просто волшебница 💫',
+  'Сердце танцует от счастья 💓',
+  'Ты умеешь всё, что вздумаешь ✨',
+  'Как же я без тебя обойдусь 🤍',
+  'Каждый твой день — маленький праздник 🎉',
+  'Ты делаешь этот мир лучше 💛',
+] as const;
+
+export const STRONG_PRAISE_MESSAGES = [
+  'О БОЖЕЕЕ ЧТО ЗА ПРИНЦЕССА!!',
+  'Вот это уровень! Ты невероятная 💎',
+  'Рекорд! Так держать, солнышко! 🚀',
+  'Это уже красота! 🌟',
+  'Вау, ты гений своей работы! 👑',
+  'Серьёзный уровень! Я тобой горжусь 💖',
+  'Огонь! Так держать! 🔥',
+  'Класс! Ты лучшая из лучших 🏆',
 ] as const;
 
 let lastIndex = -1;
@@ -49,4 +69,15 @@ export function nextPraise(): string {
   if (i === lastIndex) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
   lastIndex = i;
   return PRAISE_MESSAGES[i];
+}
+
+let lastStrongIndex = -1;
+
+/** Следующая сильная фраза: не повторяет предыдущую */
+export function nextStrongPraise(): string {
+  const n = STRONG_PRAISE_MESSAGES.length;
+  let i = Math.floor(Math.random() * n);
+  if (i === lastStrongIndex) i = (i + 1 + Math.floor(Math.random() * (n - 1))) % n;
+  lastStrongIndex = i;
+  return STRONG_PRAISE_MESSAGES[i];
 }
