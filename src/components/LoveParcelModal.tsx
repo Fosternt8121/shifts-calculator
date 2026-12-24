@@ -10,7 +10,7 @@ interface LoveParcelModalProps {
 
 const CLOSE_MS = 280;
 
-const BURST_ITEMS = Array.from({ length: 22 }, (_, i) => ({
+const BURST_ITEMS = Array.from({ length: 14 }, (_, i) => ({
   id: i,
   x: 50 + Math.sin(i * 2.399) * (12 + (i % 5) * 7),
   y: 42 + Math.cos(i * 1.7) * (8 + (i % 4) * 6),
@@ -22,7 +22,7 @@ const BURST_ITEMS = Array.from({ length: 22 }, (_, i) => ({
   icon: ['💖', '✨', '💕', '🌟', '🩷', '💫'][i % 6],
 }));
 
-const FLOATERS = Array.from({ length: 18 }, (_, i) => ({
+const FLOATERS = Array.from({ length: 10 }, (_, i) => ({
   id: i,
   left: (i * 37 + 7) % 100,
   delay: (i * 0.47) % 5,

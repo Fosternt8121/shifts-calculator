@@ -348,20 +348,13 @@
     0 10px 22px -8px rgba(124, 58, 237, 0.7),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
   animation: brandHeartPulse 4s ease-in-out infinite;
-  transition:
-    transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
-    box-shadow 0.28s ease;
+  transition: box-shadow 0.28s ease;
 }
 
 .brand__logo:hover {
-  transform: scale(1.12) rotate(-7deg);
   box-shadow:
     0 14px 28px -8px rgba(236, 72, 153, 0.8),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
-}
-
-.brand__logo:active {
-  transform: scale(0.93);
 }
 
 @keyframes brandHeartPulse {
@@ -2035,9 +2028,9 @@
   margin-top: 0;
   opacity: 0;
   transition:
-    grid-template-rows 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.3s ease,
-    margin-top 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    grid-template-rows 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease,
+    margin-top 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .revenue-box.is-open {
@@ -3103,15 +3096,15 @@
   background: transparent;
   cursor: pointer;
   animation: loveGiftFloat 3s ease-in-out infinite;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: filter 0.3s ease;
 }
 
 .love-gift:hover {
-  transform: scale(1.1) rotate(-4deg);
+  filter: brightness(1.08) saturate(1.1);
 }
 
 .love-gift:active {
-  transform: scale(0.94);
+  filter: brightness(0.96);
 }
 
 .love-gift__box {
@@ -3845,4 +3838,28 @@
   margin: 10px 0 0;
   font-size: 14px;
   color: rgba(255, 255, 255, 0.85);
+}
+
+/* Подсказки композитора для элементов с transform-анимациями —
+   меньше «рваности», больше отрисовки на GPU */
+.brand__logo,
+.praise,
+.praise__badge,
+.praise__heart,
+.love-gift,
+.love-gift__lid,
+.love-gift__seal,
+.love-gift__spark,
+.bestshift-card {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
