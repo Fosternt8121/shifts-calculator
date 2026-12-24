@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #140d26; color: #eee; }
+#app { max-width: 480px; margin: 0 auto; padding: 16px; }
+.hidden { display: none !important; }
+.screen { display: flex; flex-direction: column; min-height: calc(100vh - 32px); }
+.muted { opacity: 0.75; font-size: 14px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.topbar__title { font-size: 20px; margin: 0; }
+.topbar__conn { font-size: 12px; opacity: 0.8; }
+.filters { display: flex; gap: 8px; margin-bottom: 16px; }
+.filters button { flex: 1; padding: 10px; border: none; border-radius: 12px; background: #2a1a4a; color: #eee; cursor: pointer; font-size: 14px; }
+.filters button.active { background: #7c3aed; }
+.stage { position: relative; display: flex; align-items: center; justify-content: center; min-height: 360px; }
+.card { width: min(320px, 80vw); height: 360px; background: linear-gradient(135deg, #2a1a4a, #1a1030); border-radius: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; transition: transform 0.15s ease-out; touch-action: none; user-select: none; }
+.card.hidden { display: none; }
+.card__emoji { font-size: 72px; }
+.card__title { margin: 8px 0 4px; font-size: 24px; }
+.card__sub { margin: 0; opacity: 0.8; }
+.card__hint { margin-top: 12px; font-size: 13px; min-height: 18px; opacity: 0.9; }
+.card__badge { margin-top: 8px; font-size: 13px; color: #ffd166; }
+.actions { display: flex; justify-content: space-around; margin-top: 24px; }
+.action { width: 64px; height: 64px; border-radius: 50%; border: none; font-size: 28px; cursor: pointer; }
+.action--no { background: #3a1a2e; }
+.action--yes { background: #1e3a2a; }
+.deck-empty { font-size: 20px; opacity: 0.7; }
+.match { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.8); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+.match.hidden { display: none; }
+.match__emoji { font-size: 80px; animation: pop 0.6s ease-out; }
+@keyframes pop { 0% { transform: scale(0.4); opacity: 0; } 70% { transform: scale(1.25); } 100% { transform: scale(1); opacity: 1; } }
+.match__title { font-size: 36px; margin: 8px 0; color: #ffd166; }
+.match__card { font-size: 18px; margin: 4px 0; }
+.match__sub { opacity: 0.7; margin: 0; }
+.match__close { margin-top: 32px; padding: 12px 32px; border-radius: 999px; border: none; background: #7c3aed; color: #fff; font-size: 16px; cursor: pointer; }
+.pair-form { display: flex; gap: 8px; margin-top: 16px; }
+.pair-form input { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid #3a2a5a; background: #1a1030; color: #eee; font-size: 14px; }
+.pair-form button { padding: 12px 20px; border: none; border-radius: 12px; background: #7c3aed; color: #fff; font-size: 14px; cursor: pointer; }

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="description" content="Парный тиндер — пара свайпов: фильмы и еда, находки и мэтчи между двумя устройствами">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>Парный тиндер</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <section id="pair-screen" class="screen">
+    <h1>Парный тиндер</h1>
+    <p class="muted">Два устройства в одной Wi-Fi. Введите IP другого устройства (или код пары), чтобы начать.</p>
+    <div class="pair-form">
+      <input id="pair-input" type="text" placeholder="IP, например 192.168.1.10" autocomplete="off">
+      <button id="pair-btn" type="button">Подключиться</button>
+    </div>
+    <p id="pair-hint" class="muted"></p>
+  </section>
+  <section id="main-screen" class="screen hidden">
+    <header class="topbar">
+      <h1 class="topbar__title">Парный тиндер</h1>
+      <div id="conn" class="topbar__conn">Синхронизация: нет</div>
+    </header>
+    <div class="filters">
+      <button type="button" class="filter active" data-filter="all">Все</button>
+      <button type="button" class="filter" data-filter="movie">Фильмы</button>
+      <button type="button" class="filter" data-filter="food">Еда</button>
+    </div>
+    <main class="stage">
+      <div id="card" class="card">
+        <div id="card-emoji" class="card__emoji"></div>
+        <h2 id="card-title" class="card__title"></h2>
+        <p id="card-sub" class="card__sub"></p>
+        <div id="card-hint" class="card__hint"></div>
+        <div id="card-badge" class="card__badge"></div>
+      </div>
+      <div id="deck-empty" class="deck-empty hidden">Конец</div>
+      <div id="actions" class="actions">
+        <button type="button" id="btn-no" class="action action--no">✕</button>
+        <button type="button" id="btn-yes" class="action action--yes">❤</button>
+      </div>
+    </main>
+    <div id="match" class="match hidden">
+      <div id="match-emoji" class="match__emoji"></div>
+      <h2 class="match__title">Мэтч!</h2>
+      <p id="match-card" class="match__card"></p>
+      <p class="match__sub">Оба выбрали эту карточку</p>
+      <button type="button" id="match-close" class="match__close">Закрыть</button>
+    </div>
+  </section>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
