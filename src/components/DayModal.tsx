@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { BriefcaseBusiness, Moon, Sparkles, X } from 'lucide-react';
 import type { DayEntry, DayStatus } from '../types';
 import { FIXED_PER_SHIFT, REVENUE_PERCENT, calcDayBreakdown } from '../logic/salary';
+import { PRAISE_REVENUE_THRESHOLD } from '../logic/praise';
 import { formatDayTitle, formatMoney, formatNumber } from '../logic/dates';
 import { AnimatedNumber } from './AnimatedNumber';
 import { haptic } from '../hooks/useHaptic';
@@ -14,6 +15,8 @@ interface DayModalProps {
   onSetStatus: (dateKey: string, status: DayStatus) => void;
   onSetRevenue: (dateKey: string, revenue: number) => void;
   onClear: (dateKey: string) => void;
+  /** Вызывается при «Готово» для рабочего дня с выручкой больше порога */
+  onCelebrate: () => void;
 }
 
 const CLOSE_MS = 260;
@@ -25,6 +28,7 @@ export function DayModal({
   onSetStatus,
   onSetRevenue,
   onClear,
+  onCelebrate,
 }: DayModalProps) {
   const [closing, setClosing] = useState(false);
   const [revenueText, setRevenueText] = useState(() =>
@@ -35,7 +39,9 @@ export function DayModal({
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const onCloseRef = useRef(onClose);
+  const onCelebrateRef = useRef(onCelebrate);
   onCloseRef.current = onClose;
+  onCelebrateRef.current = onCelebrate;
 
   const status = entry?.status;
   const revenue = status === 'work' ? Math.max(0, entry?.revenue || 0) : 0;
@@ -49,9 +55,10 @@ export function DayModal({
 
   // Стабильная ссылка: эффект блокировки скролла не должен перезапускаться
   // при смене closing и отменять таймер закрытия.
-  const requestClose = useCallback(() => {
+  const requestClose = useCallback((celebrate = false) => {
     if (closingRef.current) return;
     closingRef.current = true;
+    if (celebrate) onCelebrateRef.current();
     setClosing(true);
     window.clearTimeout(closeTimer.current);
     closeTimer.current = window.setTimeout(() => onCloseRef.current(), CLOSE_MS);
@@ -77,6 +84,7 @@ export function DayModal({
       window.removeEventListener('keydown', onKey);
     };
   }, [requestClose]);
+
   const toggleStatus = (next: DayStatus) => {
     haptic(10);
     if (status === next) {
@@ -108,9 +116,13 @@ export function DayModal({
     haptic(6);
   };
 
+  const handleDone = () => {
+    requestClose(status === 'work' && revenue > PRAISE_REVENUE_THRESHOLD);
+  };
+
   return createPortal(
     <div className={`modal-root${closing ? ' is-closing' : ''}`}>
-      <div className="modal-backdrop" onClick={requestClose} aria-hidden="true" />
+      <div className="modal-backdrop" onClick={() => requestClose()} aria-hidden="true" />
 
       <div
         ref={sheetRef}
@@ -132,7 +144,7 @@ export function DayModal({
           <button
             type="button"
             className="icon-btn"
-            onClick={requestClose}
+            onClick={() => requestClose()}
             ref={closeBtnRef}
             aria-label="Закрыть"
           >
@@ -269,7 +281,7 @@ export function DayModal({
           )}
         </div>
 
-        <button type="button" className="primary-btn" onClick={requestClose}>
+        <button type="button" className="primary-btn" onClick={handleDone}>
           Готово
         </button>
       </div>

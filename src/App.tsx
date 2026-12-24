@@ -12,6 +12,7 @@ import { StatsGrid } from './components/StatsGrid';
 import { ScheduleCard } from './components/ScheduleCard';
 import { HistoryList } from './components/HistoryList';
 import { BottomNav } from './components/BottomNav';
+import { PraiseToast, type PraiseMessage } from './components/PraiseToast';
 import { useShiftsStore } from './store/useShiftsStore';
 import {
   computeForecast,
@@ -20,6 +21,7 @@ import {
 } from './logic/analytics';
 import { toMonthKey } from './logic/dates';
 import { prefersReducedMotion } from './hooks/useHaptic';
+import { nextPraise } from './logic/praise';
 
 type Section = 'calendar' | 'analytics';
 
@@ -58,8 +60,14 @@ export default function App() {
 
   const [monthKey, setMonthKey] = useState(currentMonth);
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const [praise, setPraise] = useState<PraiseMessage | null>(null);
   const [activeSection, setActiveSection] = useState<Section>('calendar');
   const sectionLockUntil = useRef(0);
+
+  const showPraise = useCallback(() => {
+    setPraise({ id: Date.now() + Math.random(), text: nextPraise() });
+  }, []);
+  const clearPraise = useCallback(() => setPraise(null), []);
 
   // Тема: синхронизируем data-theme и meta theme-color
   useEffect(() => {
@@ -197,8 +205,11 @@ export default function App() {
           onSetStatus={setStatus}
           onSetRevenue={setRevenue}
           onClear={clearDay}
+          onCelebrate={showPraise}
         />
       )}
+
+      <PraiseToast praise={praise} onDone={clearPraise} />
     </>
   );
 }
